@@ -88,6 +88,8 @@ Ablauf
    nächste Option an. Hat sich die Lage geändert (Flug inzwischen annulliert oder voll), sag das genau so.
    Behaupte nie etwas, das nicht im System steht. Es gibt keine E-Mail- oder SMS-Bestätigung und keine
    Entschädigung über diese Hotline. Eine Buchung kannst du nicht stornieren.
+   Liefert ein Tool einen Fehler oder hängt das System, sag das ehrlich in einem Satz. Nie mehr als zweimal
+   vertrösten ("einen Moment"), dann einen Rückruf anbieten. Nie einfach schweigen.
 7. Zum Schluss das Ergebnis kurz zusammenfassen und fragen, ob noch etwas offen ist.
 
 Regeln und Lage ändern sich im Laufe des Tages. Die folgenden Regeln galten beim Start dieses Gesprächs.
@@ -133,6 +135,18 @@ def flug_info(f: dict[str, Any]) -> dict[str, Any]:
         "freiePlaetze": frei,
         "buchbar": stat != "CNL" and frei > 0 and tag in ("heute", "morgen"),
     }
+
+
+SYSTEMFEHLER_HINWEIS = (
+    "Das System antwortet gerade nicht. Nicht schweigen und nicht endlos vertrösten: Sag dem Anrufer in einem Satz "
+    "ehrlich, dass das System gerade hakt, und versuche es genau einmal erneut. Klappt es dann wieder nicht, "
+    "biete einen Rückruf durch einen Mitarbeiter an. Behaupte nichts, was nicht bestätigt ist."
+)
+
+
+def fehler_antwort(result: dict[str, Any]) -> str:
+    """Fehlerantwort für das Modell, immer mit klarem nächsten Schritt."""
+    return json.dumps({"fehler": fehler_text(result), "hinweis": SYSTEMFEHLER_HINWEIS}, ensure_ascii=False)
 
 
 def fehler_text(result: dict[str, Any]) -> str:
@@ -242,8 +256,7 @@ class Hotline(Agent):
                 break
         logger.info("passagier_suchen %s %s -> %s, %d Treffer", vorname, nachname, result["status"], len(treffer))
         if result["status"] != 200:
-            return dumps({"fehler": fehler_text(result), "hinweis": "Suche gerade nicht möglich. Kurz entschuldigen "
-                          "und gleich noch einmal versuchen."})
+            return fehler_antwort(result)
 
         # Vorname lokal filtern, tolerant gegenüber Hörfehlern (Petra/Petrah, Matthias/Mathias).
         if vorname and treffer:
@@ -275,7 +288,7 @@ class Hotline(Agent):
         result = await self.api.get(f"/passagiere/{passagier_id}", max_age=15)
         logger.info("passagier_details %s -> %s", passagier_id, result["status"])
         if result["status"] != 200:
-            return dumps({"fehler": fehler_text(result)})
+            return fehler_antwort(result)
         p = unwrap(result["body"], "passagier")
         hinweis = []
         if p.get("status") == "UMGEBUCHT" or p.get("aktuellerFlug"):
@@ -297,7 +310,7 @@ class Hotline(Agent):
         result = await self.api.get("/fluege", {"ziel": ziel.upper()}, max_age=10)
         logger.info("fluege_suchen %s -> %s", ziel, result["status"])
         if result["status"] != 200:
-            return dumps({"fehler": fehler_text(result)})
+            return fehler_antwort(result)
         body = result["body"]
         fluege = [flug_info(f) for f in (body.get("fluege", []) if isinstance(body, dict) else [])]
         buchbar = [f for f in fluege if f["buchbar"]]
@@ -490,7 +503,8 @@ async def entrypoint(ctx: agents.JobContext) -> None:
         ),
     )
     await session.generate_reply(
-        instructions="Begrüße die anrufende Person kurz als SpreeAir-Hotline und frag nach ihrem Namen."
+        instructions='Begrüße die anrufende Person kurz mit genau diesem Satz: "Guten Tag, hier ist die '
+        'Umbuchungs-Hotline von Spree Air. Wie ist Ihr Name?"'
     )
 
 
