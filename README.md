@@ -12,6 +12,7 @@ Rückruf anlegen. Alles andere baut ihr.
 - euren Team-Key für die SpreeAir-Schnittstelle (`SPREEAIR_KEY`), den bekommt ihr von der Orga
 - einen eigenen Account auf der Deepslate-Plattform. Dort findet ihr Vendor ID, Organization ID, API Key und
   die ID einer Stimme (`DEEPSLATE_*`)
+- das Sprachmodell `opal-v3.0-preview`, freigeschaltet für eure Organisation (siehe unten)
 - die Links:
   - API-Doku: https://spreeair-production.up.railway.app/docs
   - Agent Desk (eure Daten und das Audit-Log live, Login mit dem Team-Key): https://spreeair-production.up.railway.app/desk
@@ -35,7 +36,13 @@ Windows: am einfachsten über WSL.
 
 Das Skript legt `.env.local` an und fragt nach Team-Key und Deepslate-Daten. Einfügen, Enter. Schlüssel werden
 beim Einfügen nicht angezeigt, Enter ohne Eingabe behält den bisherigen Wert. Ihr könnt `.env.local` auch von Hand
-ausfüllen (Vorlage: `.env.example`). `LIVEKIT_API_SECRET` bleibt leer, das erzeugt `start.sh` beim ersten Start. Dann:
+ausfüllen (Vorlage: `.env.example`). `LIVEKIT_API_SECRET` bleibt leer, das erzeugt `start.sh` beim ersten Start.
+
+Der Starter nutzt das Modell `opal-v3.0-preview` (`DEEPSLATE_MODEL` in `.env.local`). Preview-Modelle müsst ihr
+einmal für eure Organisation freischalten, sonst lehnt Deepslate die Verbindung ab: Auf der Deepslate-Plattform
+**Organization → Basic Data** öffnen, in der Karte **Experiments** beim Modell auf **Enable** klicken und bestätigen.
+
+Dann:
 
 ```bash
 uv sync
