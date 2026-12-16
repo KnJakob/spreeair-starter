@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 # Wie lange auf eine Antwort gewartet wird, in Sekunden.
-TIMEOUT_S = 10.0
+TIMEOUT_S = 30.0
 
 
 class SpreeAir:
