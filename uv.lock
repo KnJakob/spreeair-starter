@@ -1882,6 +1882,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aiohttp" },
+    { name = "certifi" },
     { name = "deepslate-livekit" },
     { name = "httpx" },
     { name = "livekit-agents" },
@@ -1892,6 +1893,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "aiohttp" },
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "deepslate-livekit", specifier = "==0.1.28" },
     { name = "httpx" },
     { name = "livekit-agents", specifier = "==1.9.3" },

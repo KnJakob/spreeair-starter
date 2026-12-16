@@ -10,4 +10,5 @@ dependencies = [
     "aiohttp",
     "httpx",
     "python-dotenv",
+    "certifi>=2026.11.20",
 ]

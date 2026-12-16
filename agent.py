@@ -9,6 +9,12 @@ import logging
 import os
 from pathlib import Path
 
+import certifi
+
+# Manche Python-Installationen (z. B. von python.org auf macOS) bringen keine Root-Zertifikate mit,
+# dann scheitert die TLS-Verbindung zu Deepslate. certifi liefert sie mit. Ein eigenes SSL_CERT_FILE hat Vorrang.
+os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, RunContext, function_tool, room_io
