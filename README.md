@@ -7,10 +7,11 @@ Bahn-Gutschein oder Rückruf. Ein Agent, der Erfolg nur behauptet, zählt nicht.
 Der Starter bringt einen Agent mit, der über Deepslate spricht und zwei Beispiel-Tools hat: Passagiere suchen und
 Rückruf anlegen. Alles andere baut ihr.
 
-## Was ihr von der Orga bekommt
+## Was ihr braucht
 
-- euren Team-Key für die SpreeAir-Schnittstelle (`SPREEAIR_KEY`)
-- Deepslate-Zugangsdaten und eine Stimme (`DEEPSLATE_*`)
+- euren Team-Key für die SpreeAir-Schnittstelle (`SPREEAIR_KEY`), den bekommt ihr von der Orga
+- einen eigenen Account auf der Deepslate-Plattform. Dort findet ihr Vendor ID, Organization ID, API Key und
+  die ID einer Stimme (`DEEPSLATE_*`)
 - die Links:
   - API-Doku: https://spreeair-production.up.railway.app/docs
   - Agent Desk (eure Daten und das Audit-Log live, Login mit dem Team-Key): https://spreeair-production.up.railway.app/desk
@@ -29,11 +30,12 @@ Windows: am einfachsten über WSL.
 ## Einrichten
 
 ```bash
-cp .env.example .env.local
+./configure.sh
 ```
 
-Tragt in `.env.local` euren Team-Key und die Deepslate-Daten ein. `LIVEKIT_API_SECRET` bleibt leer, das erzeugt
-`start.sh` beim ersten Start. Dann:
+Das Skript legt `.env.local` an und fragt nach Team-Key und Deepslate-Daten. Einfügen, Enter. Schlüssel werden
+beim Einfügen nicht angezeigt, Enter ohne Eingabe behält den bisherigen Wert. Ihr könnt `.env.local` auch von Hand
+ausfüllen (Vorlage: `.env.example`). `LIVEKIT_API_SECRET` bleibt leer, das erzeugt `start.sh` beim ersten Start. Dann:
 
 ```bash
 uv sync
@@ -74,6 +76,7 @@ uv run agent.py console
 |---|---|
 | `agent.py` | Der Agent: Anweisungen (`INSTRUCTIONS`), Tools, Start der Sitzung |
 | `spreeair.py` | Kleiner Client für die Schnittstelle, schickt den Key mit |
+| `configure.sh` | Fragt Team-Key und Deepslate-Daten ab und schreibt sie in `.env.local` |
 | `check.py` | Prüft `.env.local` und die Verbindung |
 | `start.sh` | Lokaler LiveKit-Server, Anruf-Seite und Agent, Strg+C beendet alles |
 | `web.py`, `web/index.html` | Anruf-Seite unter http://localhost:8000 |
