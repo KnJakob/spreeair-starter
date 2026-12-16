@@ -4,8 +4,8 @@ Starter für die Challenge der Deepslate GmbH. Ihr baut die Umbuchungs-Hotline d
 mit LiveKit und Deepslate. Am Ende eines Gesprächs muss im System wirklich etwas passiert sein: umgebucht, Hotel,
 Bahn-Gutschein oder Rückruf. Ein Agent, der Erfolg nur behauptet, zählt nicht.
 
-Dieser Starter läuft schon: Der Agent spricht über Deepslate und kann Passagiere suchen und Rückrufe anlegen.
-Alles andere baut ihr.
+Der Starter bringt einen Agent mit, der über Deepslate spricht und zwei Beispiel-Tools hat: Passagiere suchen und
+Rückruf anlegen. Alles andere baut ihr.
 
 ## Was ihr von der Orga bekommt
 
@@ -57,6 +57,9 @@ Das startet einen lokalen LiveKit-Server, die Anruf-Seite und den Agent. Dann ht
 „Anrufen“ klicken und das Mikrofon erlauben. Der Agent kommt in den Raum und begrüßt euch.
 Jeder Anruf bekommt einen eigenen Raum. Was gesagt wird, erscheint unter dem Knopf, sofern das Modell Transkripte liefert.
 
+macOS fragt beim ersten Start, ob `livekit-server` Verbindungen annehmen darf: erlauben. Nach einem Wechsel des
+WLANs `start.sh` neu starten.
+
 `./token.sh` gibt zusätzlich einen Token aus, falls ihr mit einem anderen LiveKit-Client testen wollt.
 
 **Im Terminal (schnell zum Testen, ohne Server):**
@@ -93,7 +96,7 @@ async def mein_tool(self, context: RunContext, parameter: str) -> str:
     return as_text(await self.api.get("/pfad", {"parameter": parameter}))
 ```
 
-Welche Endpoints es gibt, steht unter `/docs`. Was ihr dort nicht findet, findet ihr beim Ausprobieren heraus.
+Welche Endpoints es gibt, steht unter `/docs`.
 
 ## LiveKit Cloud statt lokal
 
