@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SpreeAir Hotline</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  #status { color: #555; margin-bottom: 16px; }
+  button { font-size: 16px; padding: 10px 20px; border-radius: 6px; border: 1px solid #888; background: #f4f4f4; cursor: pointer; }
+  button.an { background: #c62828; color: #fff; border-color: #c62828; }
+  #log { margin-top: 20px; border-top: 1px solid #ddd; padding-top: 12px; }
+  #log p { margin: 6px 0; }
+  .agent { color: #0d47a1; }
+</style>
+</head>
+<body>
+<h1>SpreeAir Umbuchungs-Hotline</h1>
+<div id="status">Bereit.</div>
+<button id="knopf">Anrufen</button>
+<div id="log"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
+<script>
+const { Room, RoomEvent, Track } = LivekitClient;
+const knopf = document.getElementById("knopf");
+const status = document.getElementById("status");
+const log = document.getElementById("log");
+let room = null;
+
+function zeile(wer, text, klasse) {
+  const p = document.createElement("p");
+  p.className = klasse || "";
+  p.textContent = wer + ": " + text;
+  log.prepend(p);
+}
+
+async function anrufen() {
+  knopf.disabled = true;
+  status.textContent = "Verbinde ...";
+  const antwort = await fetch("/token").then(r => r.json());
+  room = new Room();
+
+  room.on(RoomEvent.TrackSubscribed, (track) => {
+    if (track.kind === Track.Kind.Audio) document.body.appendChild(track.attach());
+  });
+  room.on(RoomEvent.ParticipantConnected, (p) => { status.textContent = "Verbunden mit " + p.identity; });
+  room.on(RoomEvent.Disconnected, () => auflegen());
+
+  room.registerTextStreamHandler("lk.transcription", async (reader, info) => {
+    const text = await reader.readAll();
+    if (!text.trim()) return;
+    const vomAgent = info.identity !== room.localParticipant.identity;
+    zeile(vomAgent ? "Agent" : "Ihr", text, vomAgent ? "agent" : "");
+  });
+
+  await room.connect(antwort.url, antwort.token);
+  knopf.textContent = "Auflegen";
+  knopf.className = "an";
+  knopf.disabled = false;
+  status.textContent = "Im Raum " + antwort.room + ". Bitte Mikrofon erlauben ...";
+  await room.localParticipant.setMicrophoneEnabled(true);
+  if (room && room.remoteParticipants.size === 0) status.textContent = "Im Raum " + antwort.room + ", warte auf den Agent ...";
+}
+
+async function auflegen() {
+  if (room) { const r = room; room = null; await r.disconnect(); }
+  document.querySelectorAll("audio").forEach(a => a.remove());
+  status.textContent = "Aufgelegt.";
+  knopf.textContent = "Anrufen";
+  knopf.className = "";
+  knopf.disabled = false;
+}
+
+knopf.onclick = () => (room ? auflegen() : anrufen().catch(e => {
+  status.textContent = "Fehler: " + e.message;
+  knopf.disabled = false;
+}));
+</script>
+</body>
+</html>
