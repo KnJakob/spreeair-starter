@@ -7,6 +7,17 @@ Bahn-Gutschein oder Rückruf. Ein Agent, der Erfolg nur behauptet, zählt nicht.
 Der Starter bringt einen Agent mit, der über Deepslate spricht und zwei Beispiel-Tools hat: Passagiere suchen und
 Rückruf anlegen. Alles andere baut ihr.
 
+## Schnellstart mit Claude Code
+
+Sagt eurem Claude Code:
+
+> Klon https://github.com/david-jankowski/spreeair-starter und richte es nach der CLAUDE.md ein.
+
+Claude prüft die Werkzeuge, installiert die Abhängigkeiten und führt euch durch die Zugangsdaten. Die Schlüssel tragt
+ihr selbst mit `./configure.sh` ein, nicht im Chat. Andere Coding-Assistenten: lasst sie `CLAUDE.md` lesen.
+
+Von Hand geht es mit den Schritten unten.
+
 ## Was ihr braucht
 
 - euren Team-Key für die SpreeAir-Schnittstelle (`SPREEAIR_KEY`), den bekommt ihr von der Orga
@@ -83,6 +94,7 @@ uv run agent.py console
 |---|---|
 | `agent.py` | Der Agent: Anweisungen (`INSTRUCTIONS`), Tools, Start der Sitzung |
 | `spreeair.py` | Kleiner Client für die Schnittstelle, schickt den Key mit |
+| `CLAUDE.md` | Anleitung für Claude Code und andere Coding-Assistenten |
 | `configure.sh` | Fragt Team-Key und Deepslate-Daten ab und schreibt sie in `.env.local` |
 | `check.py` | Prüft `.env.local` und die Verbindung |
 | `start.sh` | Lokaler LiveKit-Server, Anruf-Seite und Agent, Strg+C beendet alles |
