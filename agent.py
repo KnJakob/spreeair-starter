@@ -16,8 +16,9 @@ import certifi
 os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
 from dotenv import load_dotenv
-from livekit import agents
+from livekit import agents, rtc
 from livekit.agents import Agent, AgentServer, AgentSession, RunContext, function_tool, room_io
+from livekit.agents.job import DEFAULT_PARTICIPANT_KINDS
 
 from deepslate.livekit import (
     ElevenLabsTtsConfig,
@@ -107,7 +108,10 @@ async def entrypoint(ctx: agents.JobContext) -> None:
     await session.start(
         room=ctx.room,
         agent=Hotline(api),
-        room_options=room_io.RoomOptions(),
+        # Auch Agent-Teilnehmer zulassen, damit die simulierten Anrufer aus caller.py anrufen können.
+        room_options=room_io.RoomOptions(
+            participant_kinds=[*DEFAULT_PARTICIPANT_KINDS, rtc.ParticipantKind.PARTICIPANT_KIND_AGENT],
+        ),
     )
     await session.generate_reply(instructions="Begrüße die anrufende Person kurz als SpreeAir-Hotline.")
 
