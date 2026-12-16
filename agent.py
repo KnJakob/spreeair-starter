@@ -49,6 +49,10 @@ DEUTSCHE_ZIELE = {
     "FMO", "PAD", "SCN", "FDH", "KSF", "ERF", "RLG", "HHN", "NRN", "FMM", "GWT", "HDF", "SXF",
 }
 
+# Laut Regeln sind auf jedem Flug bis zu 2 freie Plätze für Passagiere mit Anschlussflug und allein reisende
+# Kinder reserviert. Alle anderen bekommen nur die übrigen (sonst 409 NUR_PRIORITAET).
+VORRANG_PLAETZE = 2
+
 STATUS_TEXT = {"OK": "planmäßig", "DLY": "verspätet", "CNL": "annulliert"}
 
 INSTRUCTIONS = """\
@@ -62,7 +66,8 @@ Sprache und Ton
 - Freundlich und ruhig, auch wenn jemand laut wird. Keine leeren Floskeln wie "Ich verstehe Ihren Ärger",
   sondern etwas Konkretes anbieten.
 - Sag nie interne IDs wie P-1042 oder F-23. Nenne Flüge so: Flugnummer, Ziel, Tag und Uhrzeit,
-  z. B. "SPR 23 nach München heute um 18 Uhr 45". Sag nie OK, DLY oder CNL, sondern planmäßig, verspätet, annulliert.
+  z. B. "S-P-R 23 nach München heute um 18 Uhr 45". Sprich das Kürzel SPR immer als einzelne Buchstaben
+  S-P-R und den Namen der Airline als "Spree Air". Sag nie OK, DLY oder CNL, sondern planmäßig, verspätet, annulliert.
 - Buchungsnummern (Vorgangsnummer, Gutscheinnummer) darfst du vorlesen, das ist die Bestätigung für die Person.
 
 Ablauf
@@ -134,6 +139,8 @@ def flug_info(f: dict[str, Any]) -> dict[str, Any]:
         "status": STATUS_TEXT.get(stat, stat),
         "freiePlaetze": frei,
         "buchbar": stat != "CNL" and frei > 0 and tag in ("heute", "morgen"),
+        # Plätze ohne Vorrang (kein Anschlussflug, kein allein reisendes Kind). 0 = nur noch für Vorrang-Passagiere.
+        "plaetzeOhneVorrang": max(0, frei - VORRANG_PLAETZE),
     }
 
 
@@ -320,8 +327,9 @@ class Hotline(Agent):
                              for f in fluege if not f["buchbar"]],
             "flugHeuteNochMoeglich": any(f["tag"] == "heute" for f in buchbar),
             "bahnGutscheinMoeglich": ziel.upper() in DEUTSCHE_ZIELE,
-            "hinweis": "Freie Plätze können laut Regeln teils für Vorrang-Passagiere reserviert sein. "
-                       "Ob es klappt, entscheidet erst die Buchung.",
+            "hinweis": "Bis zu 2 freie Plätze pro Flug sind für Passagiere mit Anschlussflug oder allein reisende "
+                       "Kinder reserviert. Hat der Anrufer beides nicht, biete nur Flüge mit plaetzeOhneVorrang > 0 "
+                       "an. Ob es klappt, entscheidet erst die Buchung.",
         })
 
     @function_tool()
